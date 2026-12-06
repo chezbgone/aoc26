@@ -15,6 +15,7 @@ extra-doc-files:
 
 common extensions
     default-language: GHC2021
+    default-extensions: OverloadedStrings
 
 common ghc-options
     ghc-options: -Wall -Widentities -fdefer-typed-holes
@@ -30,9 +31,13 @@ executable aoc26
     other-modules:
         -- BEGIN generated day modules
         Days.Day01
+        Days.Day02
+        Days.Day03
         -- END generated day modules
     build-depends:
-        containers
+        mtl
+        , vector
+        , containers
         , base ^>=4.22.0.0
         , bytestring
         , directory

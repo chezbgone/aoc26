@@ -42,7 +42,7 @@ def main():
         main_path.write_text(runner)
     if manifest != cabal_text:
         cabal.write_text(manifest)
-    print(f"edit {file.relative_to(root)}, then run: cabal run aoc26 -- {day}")
+    print(f"edit {file.relative_to(root)}, then run: cabal run -- {day}")
 
 
 if __name__ == "__main__":

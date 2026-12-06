@@ -26,6 +26,8 @@ import Text.Read (readMaybe)
 
 -- BEGIN generated day imports
 import Days.Day01 qualified as Day01
+import Days.Day02 qualified as Day02
+import Days.Day03 qualified as Day03
 -- END generated day imports
 
 class TextLike a where
@@ -47,6 +49,8 @@ solverForDay :: Integer -> Maybe (Text -> Text, Text -> Text)
 solverForDay day = case day of
   -- BEGIN generated day solvers
   1 -> Just (adaptSolver Day01.solveA, adaptSolver Day01.solveB)
+  2 -> Just (adaptSolver Day02.solveA, adaptSolver Day02.solveB)
+  3 -> Just (adaptSolver Day03.solveA, adaptSolver Day03.solveB)
   -- END generated day solvers
   _ -> Nothing
 

@@ -13,7 +13,7 @@ type Input = _
 parser :: Parser Input
 parser = _
 
-solutionA :: Input -> _
+solutionA :: Input -> Int
 solutionA _ = _
 
 solveA :: Text -> String
@@ -22,5 +22,5 @@ solveA input =
     Left e    -> error (P.errorBundlePretty e)
     Right ids -> show $ solutionA ids
 
-solveB :: String -> String
-solveB _ = "Part B not implemented yet."
+solveB :: Text -> String
+solveB _ = "part b not implemented yet"
