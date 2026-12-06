@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+
+def fill(text, label, lines, indent=""):
+    begin = f"{indent}-- BEGIN generated {label}\n"
+    end = f"{indent}-- END generated {label}\n"
+    before, block = text.split(begin, 1)
+    _, after = block.split(end, 1)
+    return before + begin + "".join(f"{indent}{line}\n" for line in lines) + end + after
+
+
+def main():
+    arg = sys.argv[1] if len(sys.argv) == 2 else ""
+    day = int(arg) if arg.isdecimal() else 0
+    if not 1 <= day <= 25:
+        sys.exit("usage: ./scripts/new-day DAY (1-25)")
+
+    root = Path(__file__).resolve().parents[1]
+    name = f"Day{day:02}"
+    file = root / "app/Days" / f"{name}.hs"
+    names = sorted({p.stem for p in file.parent.glob("Day[0-9][0-9].hs")} | {name})
+
+    main_path = root / "app/Main.hs"
+    cabal = root / "aoc26.cabal"
+    main_text, cabal_text = main_path.read_text(), cabal.read_text()
+    runner = fill(main_text, "day imports", (f"import Days.{n} qualified as {n}" for n in names))
+    solvers = (
+        f"{int(n[3:])} -> Just (adaptSolver {n}.solveA, adaptSolver {n}.solveB)"
+        for n in names
+    )
+    runner = fill(runner, "day solvers", solvers, "  ")
+    manifest = fill(cabal_text, "day modules", (f"Days.{n}" for n in names), "        ")
+
+    if not file.exists():
+        template = (root / "scripts/day.hs").read_text()
+        with file.open("x") as out:
+            out.write(template.replace("module Days.DayNN", f"module Days.{name}", 1))
+
+    if runner != main_text:
+        main_path.write_text(runner)
+    if manifest != cabal_text:
+        cabal.write_text(manifest)
+    print(f"edit {file.relative_to(root)}, then run: cabal run aoc26 -- {day}")
+
+
+if __name__ == "__main__":
+    main()

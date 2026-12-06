@@ -1,0 +1,44 @@
+cabal-version:      3.0
+name:               aoc26
+version:            0.1.0.0
+license:            MIT
+license-file:       LICENSE
+author:             chezbgone
+maintainer:         chezbgone@gmail.com
+build-type:         Simple
+extra-source-files:
+    scripts/new-day
+    scripts/day.hs
+extra-doc-files:
+    CHANGELOG.md
+    README.md
+
+common extensions
+    default-language: GHC2021
+
+common ghc-options
+    ghc-options: -Wall -Widentities -fdefer-typed-holes
+
+common rts-options
+    ghc-options: -rtsopts -threaded "-with-rtsopts=-N"
+
+executable aoc26
+    import:           extensions
+    import:           ghc-options
+    import:           rts-options
+    main-is:          Main.hs
+    other-modules:
+        -- BEGIN generated day modules
+        Days.Day01
+        -- END generated day modules
+    build-depends:
+        containers
+        , base ^>=4.22.0.0
+        , bytestring
+        , directory
+        , http-client
+        , http-conduit
+        , megaparsec
+        , text
+    hs-source-dirs:   app
+    default-language: GHC2024
