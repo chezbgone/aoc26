@@ -2,7 +2,6 @@ module Days.DayNN (solveA, solveB) where
 
 import Data.Text (Text)
 import Data.Void (Void)
-
 import Text.Megaparsec qualified as P
 import Text.Megaparsec.Char qualified as P
 import Text.Megaparsec.Char.Lexer qualified as L

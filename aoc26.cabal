@@ -33,6 +33,7 @@ executable aoc26
         Days.Day01
         Days.Day02
         Days.Day03
+        Days.Day04
         -- END generated day modules
     build-depends:
         mtl
