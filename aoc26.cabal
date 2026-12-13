@@ -40,6 +40,7 @@ executable aoc26
         Days.Day08
         Days.Day09
         Days.Day10
+        Days.Day11
         -- END generated day modules
     build-depends:
         psqueues

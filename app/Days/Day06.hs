@@ -1,16 +1,17 @@
 module Days.Day06 (solveA, solveB) where
 
-import Control.Monad.State as ST
-import Data.IntMap.Strict (IntMap)
+import Data.IntMap.Strict (IntMap, (!))
 import Data.IntMap.Strict qualified as IM
 import Data.IntSet (IntSet)
 import Data.IntSet qualified as IS
 import Data.Text (Text)
-import Data.Vector.Mutable qualified as MV
+import Data.Vector (Vector)
+import Data.Vector qualified as V
 import Data.Void (Void)
 import Text.Megaparsec qualified as P
 import Text.Megaparsec.Char qualified as P
 import Text.Megaparsec.Char.Lexer qualified as L
+import Data.Maybe
 
 type Parser = P.Parsec Void Text
 
@@ -47,17 +48,89 @@ solutionA adj = k
       [] -> error ""
       n:_ -> n
 
-solutionB :: IntMap IntSet -> Int
-solutionB adj = sidelength
+reconstructGrid :: IntMap IntSet -> Vector (Vector Int)
+reconstructGrid adj = V.scanl' nextRow topEdge firstOfRows
   where
-    sidelength = 41 -- sqrt (IM.size (fullAdj adj))
+    degree n = IS.size (adj ! n)
+    corners = IM.filter (\is -> IS.size is == 2) adj
+    (firstCorner, neighbors) = fromJust $ IM.lookupMin corners
 
-    -- constructGrid = do
-    --   v <- MV.replicateM sidelength (MV.replicate sidelength Nothing)
-    --   let (initialCorner, initialNeighbors) = IM.findMin $ IM.filterWithKey (\_ ns -> IS.size ns == 2) $ fullAdj adj
-    --   _ <- ST.put $ IS.singleton initialCorner
-    --   pure $ ST.get
+    -- arbitrarily assign right and down directions
+    (right, neighbors') = IS.deleteFindMin neighbors
+    down = IS.findMin neighbors'
+    
+    -- find top and left edge
+    only s = case IS.toList s of
+      [x] -> x
+      _   -> error "more than one item in set"
+    findEdge prev cur
+      | degree cur == 2 = [cur]
+      | otherwise = cur : findEdge cur next
+      where
+        next = only $ IS.filter ((<= 3) . degree) $
+          IS.delete prev (adj ! cur)
+    topEdge = V.fromList $ firstCorner : findEdge firstCorner right
+    firstOfRows = V.fromList $ findEdge firstCorner down
 
+    nextRow :: Vector Int -> Int -> Vector Int
+    nextRow prev leftmost =
+      V.scanl' nextCell leftmost (V.zip prev (V.drop 1 prev))
+
+    --  corner -- above
+    --    |        |
+    --   left  -- this
+    nextCell :: Int -> (Int, Int) -> Int
+    nextCell left (corner, above) =
+      only $ IS.delete corner $ IS.intersection (adj ! left) (adj ! above)
+
+type Point = (Rational, Rational)
+type Matrix = (Point, Point)
+
+sub :: Point -> Point -> Point
+sub (x, y) (u, v) = (x - u, y - v)
+
+add :: Point -> Point -> Point
+add (x, y) (u, v) = (x + u, y + v)
+
+columns :: Point -> Point -> Matrix
+columns (a, c) (b, d) = ((a, b), (c, d))
+
+inverse :: Matrix -> Matrix
+inverse ((a,b), (c,d)) =
+  ((d/det, -b/det), (-c/det, a/det))
+  where det = a*d - b*c
+
+apply :: Matrix -> Point -> Point
+apply ((a,b), (c,d)) (x,y) =
+  (a*x + b*y, c*x + d*y)
+
+mul :: Matrix -> Matrix -> Matrix
+mul m ((a,b), (c,d)) =
+  columns (apply m (a,c)) (apply m (b,d))
+
+transform :: (Point, Point, Point)
+          -> (Point, Point, Point)
+          -> Point -> Point
+transform (p1, p2, p3) (q1, q2, q3) p = add (apply a p) t
+  where
+    source = columns (sub p2 p1) (sub p3 p1)
+    dest = columns (sub q2 q1) (sub q3 q1)
+
+    a = mul dest $ inverse source
+    t = sub q1 $ apply a p1
+
+
+solutionB :: IntMap IntSet -> Point
+solutionB adj = align $ positions ! 2026
+  where
+    grid = reconstructGrid $ fullAdj adj
+    positions = IM.fromList $
+      [ (light, (fromIntegral x, fromIntegral y))
+      | (y, row) <- V.toList (V.indexed grid)
+      , (x, light) <- V.toList (V.indexed row)
+      ]
+    anchors = (positions ! 1, positions ! 2, positions ! 3)
+    align = transform anchors ((47, 30), (29, 59), (56, 35))
 
 solveA :: Text -> String
 solveA input =

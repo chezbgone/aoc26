@@ -35,6 +35,7 @@ import Days.Day07 qualified as Day07
 import Days.Day08 qualified as Day08
 import Days.Day09 qualified as Day09
 import Days.Day10 qualified as Day10
+import Days.Day11 qualified as Day11
 -- END generated day imports
 
 class TextLike a where
@@ -65,6 +66,7 @@ solverForDay day = case day of
   8 -> Just (adaptSolver Day08.solveA, adaptSolver Day08.solveB)
   9 -> Just (adaptSolver Day09.solveA, adaptSolver Day09.solveB)
   10 -> Just (adaptSolver Day10.solveA, adaptSolver Day10.solveB)
+  11 -> Just (adaptSolver Day11.solveA, adaptSolver Day11.solveB)
   -- END generated day solvers
   _ -> Nothing
 
